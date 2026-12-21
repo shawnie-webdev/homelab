@@ -11,214 +11,415 @@ import {
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-const required = ["JOIN_TOKEN", "ADMIN_PASSWORD"];
-for (const key of required) {
-  if (!process.env[key] || process.env[key].length < 24) {
-    throw new Error(`${key} must be set to a secret of at least 24 characters`);
+// -----------------------------------------------------------------------------
+// Configuration
+// -----------------------------------------------------------------------------
+
+function requiredSecret(name) {
+  const value = process.env[name];
+
+  if (typeof value !== "string" || value.length < 32) {
+    throw new Error(`${name} must be configured with a secret of at least 32 characters`);
   }
+
+  return value;
+}
+
+const JOIN_TOKEN = requiredSecret("JOIN_TOKEN");
+const ADMIN_PASSWORD = requiredSecret("ADMIN_PASSWORD");
+
+if (JOIN_TOKEN === ADMIN_PASSWORD) {
+  throw new Error("JOIN_TOKEN and ADMIN_PASSWORD must be different secrets");
 }
 
 const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.HOST || "127.0.0.1";
 const ONLINE_WINDOW_SECONDS = Math.max(
   15,
-  Number(process.env.ONLINE_WINDOW_SECONDS || 120)
+  Number.parseInt(process.env.ONLINE_WINDOW_SECONDS || "120", 10)
 );
-const databasePath = resolve(process.env.DATABASE_PATH || "./data/homelab.sqlite");
+const DATABASE_PATH = resolve(
+  process.env.DATABASE_PATH || "./data/homelab.sqlite"
+);
 
-mkdirSync(dirname(databasePath), { recursive: true });
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  throw new Error("PORT must be a valid TCP port");
+}
 
-const db = new Database(databasePath);
+if (!Number.isFinite(ONLINE_WINDOW_SECONDS)) {
+  throw new Error("ONLINE_WINDOW_SECONDS must be a valid number");
+}
+
+// -----------------------------------------------------------------------------
+// Database
+// -----------------------------------------------------------------------------
+
+mkdirSync(dirname(DATABASE_PATH), { recursive: true });
+
+const db = new Database(DATABASE_PATH);
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
+db.pragma("busy_timeout = 5000");
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS devices (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    data_json TEXT NOT NULL,
+    id         TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    data_json  TEXT NOT NULL,
     token_hash TEXT NOT NULL,
     created_at TEXT NOT NULL,
-    last_seen TEXT NOT NULL
+    last_seen  TEXT NOT NULL
   );
+
+  CREATE INDEX IF NOT EXISTS idx_devices_name
+  ON devices(name COLLATE NOCASE);
 `);
 
-const app = express();
-app.disable("x-powered-by");
-app.use(helmet());
-app.use(express.json({ limit: "32kb", strict: true }));
+const statements = {
+  insertDevice: db.prepare(`
+    INSERT INTO devices (
+      id, name, data_json, token_hash, created_at, last_seen
+    ) VALUES (
+      @id, @name, @data, @tokenHash, @createdAt, @lastSeen
+    )
+  `),
 
-const apiLimiter = rateLimit({
-  windowMs: 60_000,
-  limit: 120,
-  standardHeaders: "draft-8",
-  legacyHeaders: false
-});
-app.use("/api", apiLimiter);
+  getDevice: db.prepare("SELECT * FROM devices WHERE id = ?"),
 
-const joinLimiter = rateLimit({
-  windowMs: 60_000,
-  limit: 5,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
-  message: { error: "Too many registration attempts. Try again later." }
-});
-app.use("/api/join", joinLimiter);
+  listDevices: db.prepare(`
+    SELECT id, name, last_seen
+    FROM devices
+    ORDER BY name COLLATE NOCASE
+  `),
 
-function hash(value) {
+  updateDevice: db.prepare(`
+    UPDATE devices
+    SET data_json = ?, last_seen = ?
+    WHERE id = ?
+  `)
+};
+
+// -----------------------------------------------------------------------------
+// Helpers
+// -----------------------------------------------------------------------------
+
+function sha256(value) {
   return createHash("sha256").update(value, "utf8").digest();
 }
 
-function secretMatches(provided, expected) {
-  if (typeof provided !== "string") return false;
-  const a = hash(provided);
-  const b = hash(expected);
-  return timingSafeEqual(a, b);
+function secureEquals(provided, expected) {
+  if (typeof provided !== "string" || typeof expected !== "string") {
+    return false;
+  }
+
+  // Hashing both values gives timingSafeEqual fixed-length buffers.
+  return timingSafeEqual(sha256(provided), sha256(expected));
 }
 
-function isPlainObject(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
+function isObject(value) {
+  return value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value);
 }
 
-function parseDevice(row) {
+function isValidName(name) {
+  return typeof name === "string" &&
+    name.trim().length >= 1 &&
+    name.trim().length <= 64;
+}
+
+function isValidId(id) {
+  return typeof id === "string" &&
+    /^[a-f0-9]{32}$/i.test(id);
+}
+
+function getBearerToken(req) {
+  const header = req.get("authorization") || "";
+  const match = header.match(/^Bearer ([a-f0-9]{64})$/i);
+  return match ? match[1] : null;
+}
+
+function deviceFromRow(row) {
+  let data;
+
+  try {
+    data = JSON.parse(row.data_json);
+  } catch {
+    data = null;
+  }
+
   return {
     id: row.id,
     name: row.name,
-    data: JSON.parse(row.data_json),
+    data,
     createdAt: row.created_at,
     lastActive: row.last_seen
   };
 }
 
-const findDevice = db.prepare("SELECT * FROM devices WHERE id = ?");
-const updateDevice = db.prepare(
-  "UPDATE devices SET data_json = ?, last_seen = ? WHERE id = ?"
-);
+function sendError(res, status, error) {
+  return res.status(status).json({ ok: false, error });
+}
 
-// Basic service check.
-app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, service: "homelab-device-api" });
+// -----------------------------------------------------------------------------
+// Express application
+// -----------------------------------------------------------------------------
+
+const app = express();
+
+app.disable("x-powered-by");
+app.set("trust proxy", process.env.TRUST_PROXY === "true");
+
+app.use(helmet());
+app.use(express.json({
+  limit: "32kb",
+  strict: true,
+  type: "application/json"
+}));
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 120,
+  standardHeaders: "draft-8",
+  legacyHeaders: false
 });
 
-// Register a device. The registration token is shared only by trusted devices.
-// A unique device token is returned once and must be kept by that device.
-app.post("/api/join", (req, res) => {
-  const { name, data, joinToken } = req.body ?? {};
+const joinLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { ok: false, error: "Too many registration attempts" }
+});
 
-  if (!secretMatches(joinToken, process.env.JOIN_TOKEN)) {
-    return res.status(401).json({ error: "Invalid registration token" });
+const infoLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { ok: false, error: "Too many information requests" }
+});
+
+app.use("/api", apiLimiter);
+
+// -----------------------------------------------------------------------------
+// GET /api/health
+// -----------------------------------------------------------------------------
+
+app.get("/api/health", (_req, res) => {
+  res.json({
+    ok: true,
+    service: "homelab-device-api",
+    timestamp: new Date().toISOString()
+  });
+});
+
+// -----------------------------------------------------------------------------
+// POST /api/join
+// Register a device. A device-specific token is generated and returned once.
+// -----------------------------------------------------------------------------
+
+app.post("/api/join", joinLimiter, (req, res) => {
+  const body = req.body ?? {};
+  const { name, data, joinToken } = body;
+
+  if (!secureEquals(joinToken, JOIN_TOKEN)) {
+    return sendError(res, 401, "Invalid registration token");
   }
 
-  if (typeof name !== "string" || name.trim().length < 1 || name.trim().length > 64) {
-    return res.status(400).json({ error: "name must be a string of 1-64 characters" });
+  if (!isValidName(name)) {
+    return sendError(res, 400, "name must be a string of 1-64 characters");
   }
 
-  if (!isPlainObject(data)) {
-    return res.status(400).json({ error: "data must be a JSON object" });
+  if (!isObject(data)) {
+    return sendError(res, 400, "data must be a JSON object");
   }
 
   const id = randomBytes(16).toString("hex");
   const deviceToken = randomBytes(32).toString("hex");
   const now = new Date().toISOString();
 
-  db.prepare(`
-    INSERT INTO devices (id, name, data_json, token_hash, created_at, last_seen)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `).run(id, name.trim(), JSON.stringify(data), hash(deviceToken).toString("hex"), now, now);
+  try {
+    statements.insertDevice.run({
+      id,
+      name: name.trim(),
+      data: JSON.stringify(data),
+      tokenHash: sha256(deviceToken).toString("hex"),
+      createdAt: now,
+      lastSeen: now
+    });
+  } catch (error) {
+    console.error("Device registration failed:", error);
+    return sendError(res, 500, "Could not register device");
+  }
 
   return res.status(201).json({
     ok: true,
-    device: { id, name: name.trim(), lastActive: now },
+    device: {
+      id,
+      name: name.trim(),
+      lastActive: now
+    },
     deviceToken,
-    message: "Save deviceToken securely; it is only returned during registration."
+    message: "Store deviceToken securely. It cannot be retrieved again."
   });
 });
 
-// Public directory: names and activity only, never device data or credentials.
-app.get("/api/list", (_req, res) => {
-  const rows = db.prepare(
-    "SELECT id, name, last_seen FROM devices ORDER BY name COLLATE NOCASE"
-  ).all();
+// -----------------------------------------------------------------------------
+// GET /api/list
+// Public directory. Deliberately does not return private device data or tokens.
+// -----------------------------------------------------------------------------
 
+app.get("/api/list", (_req, res) => {
   const now = Date.now();
-  const devices = rows.map((row) => {
-    const lastSeenMs = Date.parse(row.last_seen);
+
+  const devices = statements.listDevices.all().map((row) => {
+    const lastSeen = Date.parse(row.last_seen);
+    const ageMs = Number.isFinite(lastSeen)
+      ? Math.max(0, now - lastSeen)
+      : null;
+
     return {
       id: row.id,
       name: row.name,
       lastActive: row.last_seen,
-      online: Number.isFinite(lastSeenMs) &&
-        now - lastSeenMs <= ONLINE_WINDOW_SECONDS * 1000
+      online: ageMs !== null &&
+        ageMs <= ONLINE_WINDOW_SECONDS * 1000
     };
   });
 
-  res.json({ count: devices.length, devices });
+  return res.json({
+    ok: true,
+    count: devices.length,
+    devices
+  });
 });
 
-// Device heartbeat/data update. Device token is sent in the Authorization header.
+// -----------------------------------------------------------------------------
+// POST /api/heartbeat
+// Authenticated device heartbeat and optional data update.
+// -----------------------------------------------------------------------------
+
 app.post("/api/heartbeat", (req, res) => {
   const { id, data } = req.body ?? {};
-  const authorization = req.get("authorization") || "";
-  const match = authorization.match(/^Bearer ([a-f0-9]{64})$/i);
+  const deviceToken = getBearerToken(req);
 
-  if (typeof id !== "string" || !match) {
-    return res.status(400).json({
-      error: "Provide id in the JSON body and Authorization: Bearer <deviceToken>"
-    });
+  if (!isValidId(id)) {
+    return sendError(res, 400, "A valid device id is required");
   }
 
-  if (data !== undefined && !isPlainObject(data)) {
-    return res.status(400).json({ error: "data must be a JSON object" });
+  if (!deviceToken) {
+    return sendError(res, 401, "A valid Bearer device token is required");
   }
 
-  const row = findDevice.get(id);
-  if (!row) return res.status(404).json({ error: "Device not found" });
+  if (data !== undefined && !isObject(data)) {
+    return sendError(res, 400, "data must be a JSON object when provided");
+  }
 
-  const providedHash = hash(match[1]).toString("hex");
-  const expectedHash = row.token_hash;
-  const tokenValid = timingSafeEqual(
-    Buffer.from(providedHash, "hex"),
-    Buffer.from(expectedHash, "hex")
-  );
+  const device = statements.getDevice.get(id);
 
-  if (!tokenValid) return res.status(401).json({ error: "Invalid device token" });
+  if (!device) {
+    return sendError(res, 404, "Device not found");
+  }
+
+  const suppliedHash = sha256(deviceToken);
+  const storedHash = Buffer.from(device.token_hash, "hex");
+
+  if (
+    storedHash.length !== suppliedHash.length ||
+    !timingSafeEqual(suppliedHash, storedHash)
+  ) {
+    return sendError(res, 401, "Invalid device token");
+  }
 
   const now = new Date().toISOString();
-  updateDevice.run(
-    data === undefined ? row.data_json : JSON.stringify(data),
-    now,
-    id
-  );
+  const nextData = data === undefined
+    ? device.data_json
+    : JSON.stringify(data);
 
-  res.json({ ok: true, id, lastActive: now });
+  statements.updateDevice.run(nextData, now, id);
+
+  return res.json({
+    ok: true,
+    id,
+    lastActive: now
+  });
 });
 
-// Admin-only lookup for a device's full information.
-app.post("/api/info", (req, res) => {
+// -----------------------------------------------------------------------------
+// POST /api/info
+// Administrator-only lookup of a device's complete stored information.
+// -----------------------------------------------------------------------------
+
+app.post("/api/info", infoLimiter, (req, res) => {
   const { id, password } = req.body ?? {};
 
-  if (!secretMatches(password, process.env.ADMIN_PASSWORD)) {
-    return res.status(401).json({ error: "Invalid password" });
+  if (!secureEquals(password, ADMIN_PASSWORD)) {
+    return sendError(res, 401, "Invalid password");
   }
 
-  if (typeof id !== "string" || id.length > 64) {
-    return res.status(400).json({ error: "id is required" });
+  if (!isValidId(id)) {
+    return sendError(res, 400, "A valid device id is required");
   }
 
-  const row = findDevice.get(id);
-  if (!row) return res.status(404).json({ error: "Device not found" });
+  const device = statements.getDevice.get(id);
 
-  return res.json({ device: parseDevice(row) });
-});
-
-app.use((err, _req, res, _next) => {
-  if (err instanceof SyntaxError && "body" in err) {
-    return res.status(400).json({ error: "Invalid JSON body" });
+  if (!device) {
+    return sendError(res, 404, "Device not found");
   }
-  console.error("Unhandled request error:", err);
-  return res.status(500).json({ error: "Internal server error" });
+
+  return res.json({
+    ok: true,
+    device: deviceFromRow(device)
+  });
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`Homelab API listening on http://${HOST}:${PORT}`);
+// -----------------------------------------------------------------------------
+// 404 and error handling
+// -----------------------------------------------------------------------------
+
+app.use((_req, res) => {
+  sendError(res, 404, "Endpoint not found");
 });
+
+app.use((error, _req, res, _next) => {
+  if (error instanceof SyntaxError && "body" in error) {
+    return sendError(res, 400, "Invalid JSON body");
+  }
+
+  if (error?.type === "entity.too.large") {
+    return sendError(res, 413, "Request body is too large");
+  }
+
+  console.error("Unhandled request error:", error);
+  return sendError(res, 500, "Internal server error");
+});
+
+// -----------------------------------------------------------------------------
+// Start and graceful shutdown
+// -----------------------------------------------------------------------------
+
+const server = app.listen(PORT, HOST, () => {
+  console.log("Homelab Device API started");
+  console.log(`Listening on http://${HOST}:${PORT}`);
+  console.log(`Database: ${DATABASE_PATH}`);
+  console.log(`Online window: ${ONLINE_WINDOW_SECONDS}s`);
+});
+
+function shutdown(signal) {
+  console.log(`Received ${signal}; shutting down...`);
+
+  server.close(() => {
+    db.close();
+    console.log("HTTP server and database closed.");
+    process.exit(0);
+  });
+
+  setTimeout(() => {
+    console.error("Graceful shutdown timed out.");
+    process.exit(1);
+  }, 10_000).unref();
+}
+
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));

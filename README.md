@@ -75,3 +75,22 @@ curl -X POST http://YOUR_SERVER:8080/api/heartbeat \
 - Only trusted devices should receive `JOIN_TOKEN`.
 - `/api/list` is public and reveals device names and activity. Add authentication if that should be private.
 - Back up the `data/` directory.
+
+## Local Python dashboard
+
+The repository also includes `server.py`, a local dashboard for viewing registered devices and their reported data.
+
+Requires Python 3.10 or newer.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python server.py
+```
+
+On Windows, activate the environment with `.venv\\Scripts\\activate` instead.
+
+When prompted, enter the same `ADMIN_PASSWORD` configured on the hosted Homelab API. Then open http://127.0.0.1:5000 in your browser. The dashboard refreshes the device list every 10 seconds. Select a device to retrieve its latest JSON data.
+
+The dashboard binds to `127.0.0.1` and is intended for local use. Do not change this to `0.0.0.0` unless you add suitable authentication and network protections.

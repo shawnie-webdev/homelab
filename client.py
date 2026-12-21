@@ -1,11 +1,31 @@
-
 import requests
+import socket
+
+def get_local_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        # Connects to a public DNS IP; no packets are actually sent
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+    except Exception:
+        ip = "127.0.0.1"
+    finally:
+        s.close()
+    return ip
 
 ## VARIABLES ##
 JOIN_TOKEN = "join-token-here"
 NAME = "device-name-here"
+
+## attention-severity ranges from 0-5, and so do all the summaries
+## where 0 is best, and 5 is very required attention
 DATA = {
-    "insert": "initial data here"
+    "attention-severity": 0,
+    "memory-summary" :  0,
+    "temperature-summary" : 0,
+    "local-ip" : get_local_ip(),
+    "system-uptime" : 0,
+    "system-running-processes" : 0
 }
 
 SERVER_URL = "https://homelab-q6r7.onrender.com"
@@ -20,7 +40,7 @@ def connect():
     global DEVICE_ID, DEVICE_TOKEN, CONNECTED
 
     try:
-        response = requests.post(
+        response = requests.post(!1
             f"{SERVER_URL}/api/join",
             json={
                 "joinToken": JOIN_TOKEN,

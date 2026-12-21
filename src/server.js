@@ -33,7 +33,7 @@ if (JOIN_TOKEN === ADMIN_PASSWORD) {
 }
 
 const PORT = Number(process.env.PORT || 8080);
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || "0.0.0.0";
 const ONLINE_WINDOW_SECONDS = Math.max(
   15,
   Number.parseInt(process.env.ONLINE_WINDOW_SECONDS || "120", 10)

@@ -10,6 +10,7 @@ Configure with environment variables:
   DEVFO_DEVICE_NAME="Living Room Pi"
   DEVFO_DEVICE_VERSION="1.0"
 """
+import json
 import os
 import platform
 import socket
@@ -42,6 +43,7 @@ main{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-betwee
 .ip{margin:24px 0 4px;font:600 16px ui-monospace,monospace;color:var(--green);overflow-wrap:anywhere}
 .state{font-weight:800;letter-spacing:.09em;color:var(--green);margin-top:10px}.state.warn{color:#ffd166}.state.bad{color:#ff7777}
 .ssh-link{display:inline-block;margin-top:18px;padding:11px 18px;border:1px solid #4b9d5e;border-radius:10px;background:#14271a;color:var(--green);font-weight:800;letter-spacing:.06em;text-decoration:none;transition:background .15s,border-color .15s}.ssh-link:hover{background:#1c3824;border-color:var(--green)}.ssh-link.disabled{opacity:.45;pointer-events:none}
+.other-devices{width:100%;margin-top:28px;text-align:left}.other-devices h2{font-size:12px;letter-spacing:.16em;color:var(--green);margin:0 0 10px}.device-list{display:grid;gap:8px}.device-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #26382b;border-radius:10px;background:#0b120d;color:var(--text);text-decoration:none;min-width:0}.device-item:hover{border-color:var(--green);background:#142319}.device-name{font-weight:700;overflow-wrap:anywhere}.device-ip{font:11px ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}.device-status{font-size:10px;letter-spacing:.08em;white-space:nowrap;color:var(--green)}.device-status.offline{color:#87918a}.device-item.offline{opacity:.6;cursor:default;pointer-events:none}.device-empty{color:var(--muted);font-size:12px;padding:10px 0}
 .small{color:var(--muted);font-size:12px}.right h2{font-size:13px;letter-spacing:.16em;color:var(--green);margin:0 0 16px}
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .metric{background:#0b120d;border:1px solid #1e3023;border-radius:12px;padding:13px;min-width:0}
@@ -64,6 +66,7 @@ main{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-betwee
 <div class="state" id="state">{{ info.state }}</div>
 <div class="small" style="margin-top:10px">TAILSCALE DEVICE ENDPOINT</div>
 <a class="ssh-link{% if not info.ssh_uri %} disabled{% endif %}" id="sshLink" href="{{ info.ssh_uri or '#' }}">Connect via SSH</a>
+<div class="other-devices"><h2>OTHER DEVICES</h2><div class="device-list" id="deviceList"><div class="device-empty">Discovering Tailscale devices...</div></div></div>
 </section>
 <section class="panel right">
 <h2>DEVICE TELEMETRY</h2>
@@ -93,7 +96,24 @@ async function refresh(){
   document.getElementById('updated').textContent=new Date().toLocaleTimeString();
  }catch(e){const s=document.getElementById('state');s.textContent='TELEMETRY UNAVAILABLE';s.className='state bad'}
 }
-refresh();setInterval(refresh,5000);
+async function refreshDevices(){
+ try{
+  const r=await fetch('/devfo/api/devices',{cache:'no-store'});if(!r.ok)throw Error('devices '+r.status);
+  const devices=await r.json();const list=document.getElementById('deviceList');list.replaceChildren();
+  if(!devices.length){const empty=document.createElement('div');empty.className='device-empty';empty.textContent='No other Tailscale devices found.';list.append(empty);return}
+  for(const device of devices){
+   const item=document.createElement(device.online?'a':'div');item.className='device-item'+(device.online?'':' offline');
+   if(device.online){item.href='http://'+device.ip+'/devfo';item.title='Open '+device.name+' DEVFO'}
+   const details=document.createElement('div');details.style.minWidth='0';
+   const name=document.createElement('div');name.className='device-name';name.textContent=device.name;
+   const ip=document.createElement('div');ip.className='device-ip';ip.textContent=device.ip;
+   details.append(name,ip);
+   const state=document.createElement('div');state.className='device-status'+(device.online?'':' offline');state.textContent=device.online?'ONLINE':'OFFLINE';
+   item.append(details,state);list.append(item);
+  }
+ }catch(e){const list=document.getElementById('deviceList');list.replaceChildren();const empty=document.createElement('div');empty.className='device-empty';empty.textContent='Unable to read Tailscale device list.';list.append(empty)}
+}
+refresh();refreshDevices();setInterval(refresh,5000);setInterval(refreshDevices,15000);
 </script></body></html>"""
 
 def read_os_release():
@@ -120,6 +140,33 @@ def tailscale_ip():
     except (OSError, subprocess.SubprocessError):
         pass
     return "Tailscale IP unavailable"
+
+
+def tailscale_devices():
+    """Return other tailnet peers and their Tailscale IPv4 addresses."""
+    try:
+        result = subprocess.run(
+            ["tailscale", "status", "--json"], capture_output=True, text=True,
+            timeout=4, check=True
+        )
+        data = json.loads(result.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return []
+
+    self_data = data.get("Self") or {}
+    self_ips = set(self_data.get("TailscaleIPs") or [])
+    self_name = (self_data.get("HostName") or "").lower()
+    devices = []
+    for peer in (data.get("Peer") or {}).values():
+        ips = peer.get("TailscaleIPs") or []
+        ip = next((addr for addr in ips if addr.startswith("100.")), None)
+        if not ip or ip in self_ips:
+            continue
+        name = peer.get("HostName") or peer.get("DNSName") or ip
+        if name.rstrip(".").lower() == self_name:
+            continue
+        devices.append({"name": name.rstrip("."), "ip": ip, "online": bool(peer.get("Online", False))})
+    return sorted(devices, key=lambda device: (not device["online"], device["name"].lower()))
 
 def temperature_c():
     try:
@@ -214,6 +261,10 @@ def index():
 @app.get("/devfo/api/status")
 def status():
     return jsonify(snapshot())
+
+@app.get("/devfo/api/devices")
+def devices():
+    return jsonify(tailscale_devices())
 
 @app.get("/")
 def root():

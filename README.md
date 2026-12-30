@@ -86,22 +86,22 @@ curl -X POST http://YOUR_SERVER:8080/api/heartbeat \
 
 ## SSH device management (local dashboard)
 
-The local Python dashboard can open an interactive SSH terminal to a registered device.
-This uses the system OpenSSH client on the computer running `server.py`; the hosted
-device API does not proxy SSH traffic and does not store SSH credentials.
+The local Python dashboard can launch a native terminal window and connect to a
+registered device using the system OpenSSH client on the computer running `server.py`.
+The hosted device API does not proxy SSH traffic and does not store SSH credentials.
 
 - Select a device, enter its SSH hostname/IP, username, and port (normally 22).
 - Optionally provide a private-key file path on the dashboard computer. Leave it blank
   to use the local OpenSSH agent/default identity files.
 - The SSH client uses normal host-key verification. Verify a device's fingerprint on
   first connection; do not disable host-key checking.
-- Key passphrases should be handled by your local `ssh-agent`. Password-only SSH
-  authentication is not supported by the dashboard terminal.
-- Keep the dashboard bound to `127.0.0.1`; do not expose its terminal endpoint to a
-  network. The dashboard process can access the SSH identities available to your OS user.
+- Key passphrases should be handled by your local `ssh-agent`. The dashboard does not
+  collect or store SSH passwords.
+- Keep the dashboard bound to `127.0.0.1`. The terminal is launched on the computer
+  running the dashboard, not on a remote browser's computer.
 
-The dashboard requires the system `ssh` client and the Python packages in
-`requirements.txt`, including `flask-sock`.
+The dashboard requires the system `ssh` client and a supported terminal emulator
+such as Kitty, Alacritty, Foot, Konsole, or xterm.
 
 ## Security
 

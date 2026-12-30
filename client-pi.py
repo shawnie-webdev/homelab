@@ -127,7 +127,7 @@ def connect():
 
         device = result["device"]
         DEVICE_ID = device["id"]
-        DEVICE_TOKEN = device["token"]
+        DEVICE_TOKEN = result["deviceToken"]
         CONNECTED = True
 
         print(f"[HOMELAB] Connected as {NAME}")

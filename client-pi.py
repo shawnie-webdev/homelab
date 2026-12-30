@@ -121,6 +121,10 @@ def collect_data():
 def connect():
     global DEVICE_ID, DEVICE_TOKEN, CONNECTED
 
+    if not JOIN_TOKEN:
+        print("[HOMELAB] JOIN_TOKEN is missing. Set it in the local .env file.")
+        return False
+
     payload = {
         "joinToken": JOIN_TOKEN,
         "name": NAME,

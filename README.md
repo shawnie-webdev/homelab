@@ -103,6 +103,42 @@ The hosted device API does not proxy SSH traffic and does not store SSH credenti
 The dashboard requires the system `ssh` client and a supported terminal emulator
 such as Kitty, Alacritty, Foot, Konsole, or xterm.
 
+
+## DEVFO device status page (Debian)
+
+Run `devfo.py` on each Debian device (including Raspberry Pi OS based on Debian) to
+serve its own live status page. It reads local system metrics and reports its Tailscale
+IPv4 address when the Tailscale CLI is available.
+
+Install dependencies and start it:
+
+```bash
+sudo apt update
+sudo apt install -y python3-venv
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+sudo --preserve-env=PATH .venv/bin/python devfo.py
+```
+
+By default DEVFO binds to `0.0.0.0:80`, leaving SSH on port 22 alone. Open
+`http://100.x.x.x/devfo` using that device's Tailscale IP. Port 80 is privileged
+on Linux, so run with suitable permission (or grant the Python interpreter
+`CAP_NET_BIND_SERVICE`). To use an unprivileged port instead, set
+`DEVFO_PORT=8080` and browse to `http://100.x.x.x:8080/devfo`.
+
+Optional per-device labels:
+
+```bash
+DEVFO_DEVICE_NAME="Living Room Pi" DEVFO_DEVICE_VERSION="1.0" python devfo.py
+```
+
+The page refreshes telemetry every five seconds and shows hostname, user, temperature,
+uptime, memory, CPU, OS and device details, plus memory and CPU doughnut charts.
+Temperature availability depends on sensor support and permissions. The page is
+reachable by any device allowed by your Tailscale network policy; keep that tailnet
+restricted to trusted devices.
+
 ## Security
 
 - Use HTTPS through a reverse proxy such as Caddy or Nginx before exposing this service to the internet.

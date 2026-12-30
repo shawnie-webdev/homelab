@@ -59,6 +59,22 @@ Returns the full stored device information.
 
 Simple service health check.
 
+## Raspberry Pi client configuration
+
+The Python device client reads settings from a local `.env` file beside `client-pi.py`.
+Copy `.env.example` to `.env` (or create a separate client-side `.env`) and set:
+
+```dotenv
+JOIN_TOKEN=your_registration_token
+DEVICE_NAME=raspberry-pi
+SERVER_URL=https://homelab-q6r7.onrender.com
+HEARTBEAT_INTERVAL=30
+```
+
+Install dependencies with `pip install -r requirements.txt`, then run `python client-pi.py`.
+The client loads `.env` relative to its own location, not the current working directory.
+Never commit the real `.env` file or share its secrets.
+
 ## Raspberry Pi heartbeat example
 
 ```bash

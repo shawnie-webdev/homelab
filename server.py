@@ -164,11 +164,9 @@ button:hover { background: #347c45; }
         <h3>SSH connection</h3>
         <p class="indicator">Opens a native terminal on the computer running this dashboard.</p>
         <form id="ssh-form" onsubmit="connectSSH(event)">
-            <label>Host / IP <input id="ssh-host" required maxlength="253" placeholder="192.168.1.50"></label>
-            <label>Username <input id="ssh-user" required maxlength="64" autocomplete="off" placeholder="pi"></label>
-            <label>Port <input id="ssh-port" type="number" min="1" max="65535" value="22" required></label>
+            <label>SSH URI <input id="ssh-uri" required maxlength="512" autocomplete="off" spellcheck="false" placeholder="ssh://pi@100.x.x.x"></label>
             <label>Private key path (optional) <input id="ssh-key" maxlength="1024" placeholder="~/.ssh/id_ed25519"></label>
-            <button type="submit" id="ssh-connect">Open SSH terminal</button>
+            <button type="submit" id="ssh-connect">Connect via SSH</button>
         </form>
         <button type="button" onclick="closeDetails()" style="margin-top:18px">Close</button>
     </section>
@@ -250,7 +248,9 @@ async function openDevice(device) {
         if (selectedDevice !== device.id) return;
 
         dataElement.textContent = JSON.stringify(result.data, null, 4);
-        document.getElementById("ssh-host").value = result.data?.["local-ip"] || "";
+        const sshUser = result.data?.["ssh-user"] || result.data?.["user"] || "pi";
+        const sshHost = result.data?.["tailscale-ip"] || result.data?.["local-ip"] || "";
+        document.getElementById("ssh-uri").value = sshHost ? `ssh://${sshUser}@${sshHost}` : "";
         document.getElementById("device-meta").textContent =
             "ID: " + result.id + "\\nLast active: " + result.lastActive;
     } catch (error) {
@@ -264,12 +264,10 @@ async function connectSSH(event) {
     event.preventDefault();
     const button = document.getElementById("ssh-connect");
     button.disabled = true;
-    button.textContent = "Launching...";
+    button.textContent = "Connecting...";
 
     const payload = {
-        host: document.getElementById("ssh-host").value.trim(),
-        username: document.getElementById("ssh-user").value.trim(),
-        port: Number(document.getElementById("ssh-port").value),
+        uri: document.getElementById("ssh-uri").value.trim(),
         keyPath: document.getElementById("ssh-key").value.trim()
     };
 
@@ -284,7 +282,7 @@ async function connectSSH(event) {
         button.textContent = "Terminal launched";
     } catch (error) {
         alert("SSH: " + error.message);
-        button.textContent = "Open SSH terminal";
+        button.textContent = "Connect via SSH";
         button.disabled = false;
     }
 }
@@ -319,15 +317,35 @@ def launch_ssh_terminal():
         return jsonify({"error": "SSH launch is available only locally"}), 403
 
     body = request.get_json(silent=True) or {}
-    host = body.get("host", "")
-    username = body.get("username", "")
-    port = body.get("port", 22)
+    from urllib.parse import urlsplit
+
+    uri = body.get("uri", "")
     key_path = body.get("keyPath", "")
+    if not isinstance(uri, str) or len(uri) > 512:
+        return jsonify({"error": "Enter an SSH URI such as ssh://user@100.x.x.x"}), 400
+    try:
+        parsed = urlsplit(uri)
+        host = parsed.hostname
+        username = parsed.username
+        port = parsed.port or 22
+    except ValueError:
+        return jsonify({"error": "Invalid SSH URI or port"}), 400
+
+    if (
+        parsed.scheme != "ssh"
+        or not host
+        or not username
+        or parsed.password is not None
+        or parsed.path not in ("",)
+        or parsed.fragment
+        or parsed.query
+    ):
+        return jsonify({"error": "Use ssh://username@hostname or ssh://username@hostname:port"}), 400
 
     try:
         ipaddress.ip_address(host)
         valid_host = True
-    except ValueError:
+    except (ValueError, TypeError):
         valid_host = (
             isinstance(host, str)
             and len(host) <= 253
@@ -336,11 +354,11 @@ def launch_ssh_terminal():
         )
 
     if not valid_host:
-        return jsonify({"error": "Enter a valid hostname or IP address"}), 400
-    if not isinstance(username, str) or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]{0,63}", username) is None:
-        return jsonify({"error": "Invalid SSH username"}), 400
-    if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
-        return jsonify({"error": "Invalid SSH port"}), 400
+        return jsonify({"error": "SSH URI contains an invalid hostname or IP address"}), 400
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]{0,63}", username) is None:
+        return jsonify({"error": "SSH URI contains an invalid username"}), 400
+    if not 1 <= port <= 65535:
+        return jsonify({"error": "SSH port must be between 1 and 65535"}), 400
     if not isinstance(key_path, str) or len(key_path) > 1024:
         return jsonify({"error": "Invalid private-key path"}), 400
 

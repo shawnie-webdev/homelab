@@ -1,9 +1,12 @@
 import getpass
 import secrets
+import ipaddress
+import re
+import shutil
+import subprocess
 
 import requests
-from flask import Flask, jsonify, render_template_string
-from ssh_terminal import register_ssh_terminal
+from flask import Flask, jsonify, render_template_string, request
 
 # ------------------------------------------------------------
 # Configuration
@@ -18,7 +21,6 @@ ADMIN_PASSWORD = getpass.getpass("Homelab admin password: ")
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
-register_ssh_terminal(app)
 
 SESSION = requests.Session()
 SESSION.headers.update({"Accept": "application/json"})
@@ -159,20 +161,15 @@ button:hover { background: #347c45; }
         <h3>Device data</h3>
         <pre id="device-data">Loading...</pre>
         <hr style="border-color:#425a45;margin:22px 0">
-        <h3>SSH terminal</h3>
-        <p class="indicator">Connect using the device's SSH account. SSH keys are read by the local dashboard; passwords are not stored.</p>
+        <h3>SSH connection</h3>
+        <p class="indicator">Opens a native terminal on the computer running this dashboard.</p>
         <form id="ssh-form" onsubmit="connectSSH(event)">
             <label>Host / IP <input id="ssh-host" required maxlength="253" placeholder="192.168.1.50"></label>
             <label>Username <input id="ssh-user" required maxlength="64" autocomplete="off" placeholder="pi"></label>
             <label>Port <input id="ssh-port" type="number" min="1" max="65535" value="22" required></label>
             <label>Private key path (optional) <input id="ssh-key" maxlength="1024" placeholder="~/.ssh/id_ed25519"></label>
-            <button type="submit" id="ssh-connect">Connect via SSH</button>
+            <button type="submit" id="ssh-connect">Open SSH terminal</button>
         </form>
-        <div id="ssh-terminal-wrap" style="display:none;margin-top:16px">
-            <div id="ssh-status" class="indicator">Connecting...</div>
-            <div id="ssh-terminal" style="height:360px;background:#050805;padding:8px;border-radius:8px"></div>
-            <button type="button" onclick="disconnectSSH()">Disconnect SSH</button>
-        </div>
         <button type="button" onclick="closeDetails()" style="margin-top:18px">Close</button>
     </section>
 </div>
@@ -263,65 +260,36 @@ async function openDevice(device) {
     }
 }
 
-function connectSSH(event) {
+async function connectSSH(event) {
     event.preventDefault();
-    disconnectSSH();
+    const button = document.getElementById("ssh-connect");
+    button.disabled = true;
+    button.textContent = "Launching...";
 
-    const host = document.getElementById("ssh-host").value.trim();
-    const username = document.getElementById("ssh-user").value.trim();
-    const port = Number(document.getElementById("ssh-port").value);
-    const keyPath = document.getElementById("ssh-key").value.trim();
+    const payload = {
+        host: document.getElementById("ssh-host").value.trim(),
+        username: document.getElementById("ssh-user").value.trim(),
+        port: Number(document.getElementById("ssh-port").value),
+        keyPath: document.getElementById("ssh-key").value.trim()
+    };
 
-    if (!host || !username || !Number.isInteger(port) || port < 1 || port > 65535) {
-        return;
+    try {
+        const response = await fetch("/local/ssh-launch", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not launch terminal");
+        button.textContent = "Terminal launched";
+    } catch (error) {
+        alert("SSH: " + error.message);
+        button.textContent = "Open SSH terminal";
+        button.disabled = false;
     }
-
-    const terminalWrap = document.getElementById("ssh-terminal-wrap");
-    const status = document.getElementById("ssh-status");
-    terminalWrap.style.display = "block";
-    status.textContent = "Connecting...";
-    document.getElementById("ssh-connect").disabled = true;
-
-    if (sshTerminal) sshTerminal.dispose();
-    sshTerminal = new Terminal({ cursorBlink: true, fontSize: 13, convertEol: true });
-    sshTerminal.open(document.getElementById("ssh-terminal"));
-
-    const scheme = location.protocol === "https:" ? "wss:" : "ws:";
-    sshSocket = new WebSocket(scheme + "//" + location.host + "/local/ssh");
-    sshSocket.onopen = () => {
-        sshSocket.send(JSON.stringify({ host, username, port, keyPath }));
-        status.textContent = "SSH session starting...";
-    };
-    sshSocket.onmessage = event => {
-        sshTerminal.write(event.data);
-        status.textContent = "Connected";
-    };
-    sshSocket.onerror = () => {
-        status.textContent = "SSH connection error";
-    };
-    sshSocket.onclose = () => {
-        status.textContent = "SSH session closed";
-        document.getElementById("ssh-connect").disabled = false;
-    };
-    sshTerminal.onData(data => {
-        if (sshSocket && sshSocket.readyState === WebSocket.OPEN) sshSocket.send(data);
-    });
-}
-
-function disconnectSSH() {
-    if (sshSocket) {
-        sshSocket.close();
-        sshSocket = null;
-    }
-    if (sshTerminal) {
-        sshTerminal.dispose();
-        sshTerminal = null;
-    }
-    document.getElementById("ssh-connect").disabled = false;
 }
 
 function closeDetails() {
-    disconnectSSH();
     details.style.display = "none";
     selectedDevice = null;
 }
@@ -341,6 +309,83 @@ setInterval(loadDevices, REFRESH_INTERVAL);
 @app.get("/")
 def dashboard():
     return render_template_string(HTML, refresh_interval=REFRESH_INTERVAL)
+
+
+@app.post("/local/ssh-launch")
+def launch_ssh_terminal():
+    # This dashboard is deliberately loopback-only. Do not turn this endpoint
+    # into a remote process-launch service.
+    if request.remote_addr not in ("127.0.0.1", "::1"):
+        return jsonify({"error": "SSH launch is available only locally"}), 403
+
+    body = request.get_json(silent=True) or {}
+    host = body.get("host", "")
+    username = body.get("username", "")
+    port = body.get("port", 22)
+    key_path = body.get("keyPath", "")
+
+    try:
+        ipaddress.ip_address(host)
+        valid_host = True
+    except ValueError:
+        valid_host = (
+            isinstance(host, str)
+            and len(host) <= 253
+            and re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?", host) is not None
+            and ".." not in host
+        )
+
+    if not valid_host:
+        return jsonify({"error": "Enter a valid hostname or IP address"}), 400
+    if not isinstance(username, str) or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]{0,63}", username) is None:
+        return jsonify({"error": "Invalid SSH username"}), 400
+    if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
+        return jsonify({"error": "Invalid SSH port"}), 400
+    if not isinstance(key_path, str) or len(key_path) > 1024:
+        return jsonify({"error": "Invalid private-key path"}), 400
+
+    ssh = shutil.which("ssh")
+    if not ssh:
+        return jsonify({"error": "OpenSSH client (ssh) is not installed"}), 500
+
+    command = [ssh, "-tt", "-p", str(port), "-o", "ConnectTimeout=10"]
+    if key_path.strip():
+        from pathlib import Path
+        expanded = Path(key_path).expanduser()
+        if not expanded.is_absolute() or not expanded.is_file():
+            return jsonify({"error": "Private-key path must be an existing local file"}), 400
+        command.extend(["-i", str(expanded), "-o", "IdentitiesOnly=yes"])
+    command.extend([f"{username}@{host}"])
+
+    terminals = [
+        ("kitty", ["-e"]),
+        ("alacritty", ["-e"]),
+        ("foot", ["-e"]),
+        ("wezterm", ["start", "--"]),
+        ("konsole", ["-e"]),
+        ("xterm", ["-e"]),
+        ("x-terminal-emulator", ["-e"]),
+    ]
+
+    for terminal, prefix in terminals:
+        executable = shutil.which(terminal)
+        if executable:
+            try:
+                subprocess.Popen(
+                    [executable, *prefix, *command],
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=True,
+                    close_fds=True,
+                )
+                return jsonify({"ok": True, "message": f"Launched {terminal}"})
+            except OSError as error:
+                app.logger.warning("Could not launch %s: %s", terminal, error)
+
+    return jsonify({
+        "error": "No supported terminal emulator found. Install kitty, alacritty, foot, konsole, or xterm."
+    }), 500
 
 
 @app.get("/local/devices")

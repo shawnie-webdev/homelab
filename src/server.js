@@ -168,7 +168,8 @@ function sendError(res, status, error) {
 const app = express();
 
 app.disable("x-powered-by");
-app.set("trust proxy", process.env.TRUST_PROXY === "true");
+// Render forwards requests through one trusted proxy. Avoid `true`, which trusts all hops.
+app.set("trust proxy", process.env.TRUST_PROXY === "true" ? 1 : false);
 
 app.use(helmet());
 app.use(express.json({

@@ -4,13 +4,24 @@ import signal
 import socket
 import subprocess
 import time
-import requests
+from pathlib import Path
 
-## VARIABLES ##
-JOIN_TOKEN = "join-token-here"
-NAME = socket.gethostname()
-SERVER_URL = "https://homelab-q6r7.onrender.com"
-HEARTBEAT_INTERVAL = 30  # seconds
+import requests
+from dotenv import load_dotenv
+
+# Load .env from the same directory as this script, regardless of the
+# directory from which the script is launched.
+SCRIPT_DIR = Path(__file__).resolve().parent
+load_dotenv(SCRIPT_DIR / ".env")
+
+## CONFIGURATION (.env) ##
+JOIN_TOKEN = os.getenv("JOIN_TOKEN", "").strip()
+NAME = os.getenv("DEVICE_NAME", socket.gethostname()).strip()
+SERVER_URL = os.getenv(
+    "SERVER_URL",
+    "https://homelab-q6r7.onrender.com",
+).strip().rstrip("/")
+HEARTBEAT_INTERVAL = max(5, int(os.getenv("HEARTBEAT_INTERVAL", "30")))
 ## ##
 
 DEVICE_ID = None

@@ -41,6 +41,7 @@ main{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-betwee
 .orb h1{font-size:clamp(23px,3vw,34px);line-height:1.1;margin:0;color:#eaffed}
 .ip{margin:24px 0 4px;font:600 16px ui-monospace,monospace;color:var(--green);overflow-wrap:anywhere}
 .state{font-weight:800;letter-spacing:.09em;color:var(--green);margin-top:10px}.state.warn{color:#ffd166}.state.bad{color:#ff7777}
+.ssh-link{display:inline-block;margin-top:18px;padding:11px 18px;border:1px solid #4b9d5e;border-radius:10px;background:#14271a;color:var(--green);font-weight:800;letter-spacing:.06em;text-decoration:none;transition:background .15s,border-color .15s}.ssh-link:hover{background:#1c3824;border-color:var(--green)}.ssh-link.disabled{opacity:.45;pointer-events:none}
 .small{color:var(--muted);font-size:12px}.right h2{font-size:13px;letter-spacing:.16em;color:var(--green);margin:0 0 16px}
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .metric{background:#0b120d;border:1px solid #1e3023;border-radius:12px;padding:13px;min-width:0}
@@ -62,6 +63,7 @@ main{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-betwee
 <div class="ip" id="ip">{{ info.ip }}</div>
 <div class="state" id="state">{{ info.state }}</div>
 <div class="small" style="margin-top:10px">TAILSCALE DEVICE ENDPOINT</div>
+<a class="ssh-link{% if not info.ssh_uri %} disabled{% endif %}" id="sshLink" href="{{ info.ssh_uri or '#' }}">Connect via SSH</a>
 </section>
 <section class="panel right">
 <h2>DEVICE TELEMETRY</h2>
@@ -82,6 +84,7 @@ async function refresh(){
  try{
   const r=await fetch('/devfo/api/status',{cache:'no-store'});if(!r.ok)throw Error('status '+r.status);
   const d=await r.json();document.getElementById('ip').textContent=d.ip;
+  const ssh=document.getElementById('sshLink');ssh.href=d.ssh_uri||'#';ssh.classList.toggle('disabled',!d.ssh_uri);ssh.setAttribute('aria-disabled',d.ssh_uri?'false':'true');
   const s=document.getElementById('state');s.textContent=d.state;s.className='state'+(d.level==='bad'?' bad':d.level==='warn'?' warn':'');
   const m=document.getElementById('metrics');m.replaceChildren();
   for(const [k,v] of Object.entries(d.metrics)){const card=document.createElement('div');card.className='metric';const key=document.createElement('div');key.className='key';key.textContent=k;const val=document.createElement('div');val.className='value';val.textContent=v;card.append(key,val);m.append(card)}
@@ -194,8 +197,11 @@ def snapshot():
         "CPU LOAD (1M)": ", ".join(f"{v:.2f}" for v in os.getloadavg()) if hasattr(os, "getloadavg") else "NOT AVAILABLE",
         "BOOT ID": "AVAILABLE" if Path("/proc/sys/kernel/random/boot_id").exists() else "NOT AVAILABLE",
     }
+    ip = tailscale_ip()
+    ssh_user = os.environ.get("DEVFO_SSH_USER") or os.environ.get("SUDO_USER") or os.environ.get("USER") or "pi"
+    ssh_uri = f"ssh://{ssh_user}@{ip}" if ip.startswith("100.") else None
     return {
-        "hostname": hostname, "ip": tailscale_ip(), "state": state, "level": level,
+        "hostname": hostname, "ip": ip, "ssh_uri": ssh_uri, "state": state, "level": level,
         "metrics": metrics, "memory_percent": round(memory.percent, 1),
         "cpu_percent": round(cpu_percent, 1),
     }

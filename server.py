@@ -3,6 +3,7 @@ import secrets
 
 import requests
 from flask import Flask, jsonify, render_template_string
+from ssh_terminal import register_ssh_terminal
 
 # ------------------------------------------------------------
 # Configuration
@@ -17,6 +18,7 @@ ADMIN_PASSWORD = getpass.getpass("Homelab admin password: ")
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
+register_ssh_terminal(app)
 
 SESSION = requests.Session()
 SESSION.headers.update({"Accept": "application/json"})
@@ -54,6 +56,8 @@ HTML = """
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Homelab Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
+<script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -154,7 +158,22 @@ button:hover { background: #347c45; }
         <p id="device-meta"></p>
         <h3>Device data</h3>
         <pre id="device-data">Loading...</pre>
-        <button type="button" onclick="closeDetails()">Close</button>
+        <hr style="border-color:#425a45;margin:22px 0">
+        <h3>SSH terminal</h3>
+        <p class="indicator">Connect using the device's SSH account. SSH keys are read by the local dashboard; passwords are not stored.</p>
+        <form id="ssh-form" onsubmit="connectSSH(event)">
+            <label>Host / IP <input id="ssh-host" required maxlength="253" placeholder="192.168.1.50"></label>
+            <label>Username <input id="ssh-user" required maxlength="64" autocomplete="off" placeholder="pi"></label>
+            <label>Port <input id="ssh-port" type="number" min="1" max="65535" value="22" required></label>
+            <label>Private key path (optional) <input id="ssh-key" maxlength="1024" placeholder="~/.ssh/id_ed25519"></label>
+            <button type="submit" id="ssh-connect">Connect via SSH</button>
+        </form>
+        <div id="ssh-terminal-wrap" style="display:none;margin-top:16px">
+            <div id="ssh-status" class="indicator">Connecting...</div>
+            <div id="ssh-terminal" style="height:360px;background:#050805;padding:8px;border-radius:8px"></div>
+            <button type="button" onclick="disconnectSSH()">Disconnect SSH</button>
+        </div>
+        <button type="button" onclick="closeDetails()" style="margin-top:18px">Close</button>
     </section>
 </div>
 
@@ -164,6 +183,8 @@ const devicesContainer = document.getElementById("devices");
 const statusElement = document.getElementById("status");
 const details = document.getElementById("details");
 let selectedDevice = null;
+let sshSocket = null;
+let sshTerminal = null;
 
 async function loadDevices() {
     try {
@@ -241,7 +262,65 @@ async function openDevice(device) {
     }
 }
 
+function connectSSH(event) {
+    event.preventDefault();
+    disconnectSSH();
+
+    const host = document.getElementById("ssh-host").value.trim();
+    const username = document.getElementById("ssh-user").value.trim();
+    const port = Number(document.getElementById("ssh-port").value);
+    const keyPath = document.getElementById("ssh-key").value.trim();
+
+    if (!host || !username || !Number.isInteger(port) || port < 1 || port > 65535) {
+        return;
+    }
+
+    const terminalWrap = document.getElementById("ssh-terminal-wrap");
+    const status = document.getElementById("ssh-status");
+    terminalWrap.style.display = "block";
+    status.textContent = "Connecting...";
+    document.getElementById("ssh-connect").disabled = true;
+
+    if (sshTerminal) sshTerminal.dispose();
+    sshTerminal = new Terminal({ cursorBlink: true, fontSize: 13, convertEol: true });
+    sshTerminal.open(document.getElementById("ssh-terminal"));
+
+    const scheme = location.protocol === "https:" ? "wss:" : "ws:";
+    sshSocket = new WebSocket(scheme + "//" + location.host + "/local/ssh");
+    sshSocket.onopen = () => {
+        sshSocket.send(JSON.stringify({ host, username, port, keyPath }));
+        status.textContent = "SSH session starting...";
+    };
+    sshSocket.onmessage = event => {
+        sshTerminal.write(event.data);
+        status.textContent = "Connected";
+    };
+    sshSocket.onerror = () => {
+        status.textContent = "SSH connection error";
+    };
+    sshSocket.onclose = () => {
+        status.textContent = "SSH session closed";
+        document.getElementById("ssh-connect").disabled = false;
+    };
+    sshTerminal.onData(data => {
+        if (sshSocket && sshSocket.readyState === WebSocket.OPEN) sshSocket.send(data);
+    });
+}
+
+function disconnectSSH() {
+    if (sshSocket) {
+        sshSocket.close();
+        sshSocket = null;
+    }
+    if (sshTerminal) {
+        sshTerminal.dispose();
+        sshTerminal = null;
+    }
+    document.getElementById("ssh-connect").disabled = false;
+}
+
 function closeDetails() {
+    disconnectSSH();
     details.style.display = "none";
     selectedDevice = null;
 }

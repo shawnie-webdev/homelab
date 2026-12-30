@@ -253,6 +253,7 @@ async function openDevice(device) {
         if (selectedDevice !== device.id) return;
 
         dataElement.textContent = JSON.stringify(result.data, null, 4);
+        document.getElementById("ssh-host").value = result.data?.["local-ip"] || "";
         document.getElementById("device-meta").textContent =
             "ID: " + result.id + "\\nLast active: " + result.lastActive;
     } catch (error) {

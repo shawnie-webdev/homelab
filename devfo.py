@@ -266,9 +266,118 @@ def status():
 def devices():
     return jsonify(tailscale_devices())
 
+ROOT_PAGE = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Homelab : Main Menu</title>
+    <style>
+        :root { --green: #90ee90; }
+        * { box-sizing: border-box; }
+        body {
+          margin: 0; color: var(--green); font-family: monospace; min-height: 100vh;
+          display: flex; flex-direction: column; background-color: #0b140e;
+          background-image: radial-gradient(ellipse at 20% 0, #17331f 0, transparent 42%);
+        }
+        .top { width: 100%; padding: 10px 20px; background-color: darkgreen; color: var(--green); }
+        .top h2 { margin: 0 0 8px; }
+        .endpoint { font-size: 12px; overflow-wrap: anywhere; }
+        .main_content {
+          flex: 1; display: flex; flex-direction: row; justify-content: space-around;
+          align-items: center; gap: 20px; padding: 20px;
+        }
+        .subsection {
+          min-height: 75vh; width: 45%; padding: 20px;
+          background-color: #162e1e; border: 1px solid #285235; border-radius: 8px;
+        }
+        .subsection h1 { font-size: 19px; }
+        .entry {
+          display: flex; justify-content: space-between; align-items: center; gap: 12px;
+          padding: 12px; margin: 9px 0; border: 1px solid #315b3b;
+          border-radius: 6px; background: #0d1b11; color: var(--green);
+          text-decoration: none; overflow-wrap: anywhere;
+        }
+        a.entry:hover { border-color: var(--green); background: #1c3824; }
+        .entry-name { font-weight: bold; }
+        .entry-meta { color: #a8c9ad; font-size: 11px; margin-top: 4px; }
+        .status { white-space: nowrap; font-size: 11px; color: var(--green); }
+        .empty { color: #a8c9ad; font-size: 12px; }
+        @media (max-width: 700px) {
+          .main_content { flex-direction: column; align-items: stretch; }
+          .subsection { width: 100%; min-height: 35vh; }
+        }
+    </style>
+</head>
+<body>
+<header class="top">
+    <h2>HOMELAB : MAIN MENU</h2>
+    <div class="endpoint">CURRENT ENDPOINT: <b id="currentHost">{{ endpoint_name }}</b> (<span id="currentIp">{{ info.ip }}</span>)</div>
+</header>
+<section class="main_content">
+  <div class="subsection">
+    <h1>DEVICES ONLINE:</h1>
+    <div id="devices"><p class="empty">Checking Tailscale devices...</p></div>
+  </div>
+  <div class="subsection">
+    <h1>SERVICES ONLINE:</h1>
+    <a class="entry" href="/services">
+      <div><div class="entry-name">SERVICE DIRECTORY</div><div class="entry-meta">raspberrypi.tail/services</div></div>
+      <span class="status">OPEN ↗</span>
+    </a>
+    <p class="empty">Browse the available homelab services in the service directory.</p>
+  </div>
+</section>
+<script>
+async function loadDevices() {
+  const target = document.getElementById('devices');
+  try {
+    const response = await fetch('/devfo/api/devices', {cache: 'no-store'});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const peers = await response.json();
+    const devices = [{
+      name: document.getElementById('currentHost').textContent,
+      ip: document.getElementById('currentIp').textContent,
+      online: true,
+      href: '/devfo',
+      self: true
+    }, ...peers.map(peer => ({...peer, href: 'http://' + peer.ip + '/devfo'}))];
+    target.replaceChildren();
+    for (const device of devices) {
+      const item = document.createElement(device.online ? 'a' : 'div');
+      item.className = 'entry';
+      if (device.online) item.href = device.href;
+      const details = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'entry-name';
+      name.textContent = device.name + (device.self ? ' (THIS DEVICE)' : '');
+      const ip = document.createElement('div');
+      ip.className = 'entry-meta';
+      ip.textContent = device.ip;
+      details.append(name, ip);
+      const state = document.createElement('span');
+      state.className = 'status';
+      state.textContent = device.online ? 'ONLINE' : 'OFFLINE';
+      item.append(details, state);
+      target.append(item);
+    }
+    if (!devices.length) target.innerHTML = '<p class="empty">No devices found.</p>';
+  } catch (error) {
+    target.textContent = 'Unable to load device status.';
+    target.className = 'empty';
+  }
+}
+loadDevices();
+setInterval(loadDevices, 15000);
+</script>
+</body>
+</html>"""
+
 @app.get("/")
 def root():
-    return '<p>DEVFO is running. Open <a href="/devfo">/devfo</a>.</p>'
+    info = snapshot()
+    endpoint_name = os.environ.get("DEVFO_ENDPOINT_NAME", info["hostname"] + ".tail")
+    return render_template_string(ROOT_PAGE, info=info, endpoint_name=endpoint_name)
 
 if __name__ == "__main__":
     port = int(os.environ.get("DEVFO_PORT", "80"))

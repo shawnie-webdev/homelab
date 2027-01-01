@@ -34,7 +34,7 @@ PAGE = r"""<!doctype html>
 <style>
 :root{color-scheme:dark;--bg:#090e0b;--panel:#111a14;--line:#26382b;--green:#69ed86;--muted:#9aab9e;--text:#e8f1e9}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% 0,#17331f 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif;padding:28px}
-main{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font-weight:800;letter-spacing:.22em;color:var(--green)}.live{color:var(--muted);font-size:12px}
+main{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font-weight:800;letter-spacing:.22em;color:var(--green)}.live{color:var(--muted);font-size:12px}.return-link{display:inline-block;margin-left:14px;padding:7px 11px;border:1px solid #4b9d5e;border-radius:8px;color:var(--green);text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.06em}.return-link:hover{background:#1c3824}
 .layout{display:grid;grid-template-columns:minmax(270px,.85fr) minmax(0,1.6fr);gap:18px}
 .panel{background:linear-gradient(145deg,#152119,#0e1510);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 16px 45px #0005}
 .identity{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;min-height:520px}
@@ -58,7 +58,7 @@ main{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-betwee
 </style>
 </head>
 <body><main>
-<header class="top"><div class="brand">DEVFO / DEVICE OBSERVABILITY</div><div class="live">LIVE TELEMETRY · <span id="updated">LOADING</span></div></header>
+<header class="top"><div class="brand">DEVFO / DEVICE OBSERVABILITY <a class="return-link" href="/">RETURN TO /</a></div><div class="live">LIVE TELEMETRY · <span id="updated">LOADING</span></div></header>
 <div class="layout">
 <section class="panel identity">
 <div class="orb"><h1>{{ info.hostname }}</h1></div>
@@ -341,7 +341,7 @@ async function loadDevices() {
       online: true,
       href: '/devfo',
       self: true
-    }, ...peers.map(peer => ({...peer, href: 'http://' + peer.ip + '/devfo'}))];
+    }, ...peers.map(peer => ({...peer, href: 'http://' + peer.ip + '/'}))];
     target.replaceChildren();
     for (const device of devices) {
       const item = document.createElement(device.online ? 'a' : 'div');

@@ -1,0 +1,695 @@
+2026-12-31 16:44:39,403 [INFO] =================================================================
+2026-12-31 16:44:39,403 [INFO] AI WORLD SIMULATION STARTING
+2026-12-31 16:44:39,403 [INFO] =================================================================
+2026-12-31 16:44:39,403 [INFO] Creating world...
+2026-12-31 16:44:39,403 [INFO] Created country Qianwenia | Government: stratocracy | Tiles: {'bread': 8, 'water': 12, 'silicon': 13, 'gold': 7, 'empty': 0}
+2026-12-31 16:44:39,404 [INFO] Created country Gemmara | Government: democratic | Tiles: {'bread': 9, 'water': 7, 'silicon': 14, 'gold': 10, 'empty': 0}
+2026-12-31 16:44:39,404 [INFO] Created country Vespera | Government: technocracy | Tiles: {'bread': 5, 'water': 10, 'silicon': 14, 'gold': 11, 'empty': 0}
+2026-12-31 16:44:39,404 [INFO] Created country Solis | Government: communism | Tiles: {'bread': 6, 'water': 13, 'silicon': 15, 'gold': 6, 'empty': 0}
+2026-12-31 16:44:39,405 [INFO] [PLAYGROUND] Added participant ('llama3.2:3b', 'Qianwenia')
+2026-12-31 16:44:39,405 [INFO] [PLAYGROUND] Added participant ('gemma3:b', 'Gemmara')
+2026-12-31 16:44:39,405 [INFO] [PLAYGROUND] Added participant ('llama3.2:3b', 'Vespera')
+2026-12-31 16:44:39,405 [INFO] [PLAYGROUND] Added participant ('gemma3:4b', 'Solis')
+2026-12-31 16:44:39,405 [INFO] [PLAYGROUND] Registered tool: country_action
+2026-12-31 16:44:39,405 [INFO] Initial world state:
+2026-12-31 16:44:39,405 [INFO] Qianwenia | Government: stratocracy | Population: 1.000 | Tiles: 40.0
+2026-12-31 16:44:39,405 [INFO] Gemmara | Government: democratic | Population: 1.000 | Tiles: 40.0
+2026-12-31 16:44:39,405 [INFO] Vespera | Government: technocracy | Population: 1.000 | Tiles: 40.0
+2026-12-31 16:44:39,405 [INFO] Solis | Government: communism | Population: 1.000 | Tiles: 40.0
+2026-12-31 16:44:39,405 [INFO] 
+2026-12-31 16:44:39,405 [INFO] =================================================================
+2026-12-31 16:44:39,405 [INFO] WORLD TURN 1
+2026-12-31 16:44:39,405 [INFO] =================================================================
+2026-12-31 16:44:39,406 [INFO] Country Qianwenia is making its decision...
+2026-12-31 16:45:05,632 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 16:45:05,633 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'inspect_trades', 'intensity': None, 'law': None, 'offer': None, 'warmen': 0.25, 'agreement_id': None, 'duration': None, 'enabled': None, 'from': 'Qianwenia', 'government': 'stratocracy', 'reason': None, 'request': None, 'target': 'Gemmara'}
+2026-12-31 16:45:05,633 [INFO] [ACTION] Qianwenia: {'action': 'inspect_trades', 'intensity': None, 'law': None, 'offer': None, 'warmen': 0.25, 'agreement_id': None, 'duration': None, 'enabled': None, 'from': 'Qianwenia', 'government': 'stratocracy', 'reason': None, 'request': None, 'target': 'Gemmara'}
+2026-12-31 16:45:05,633 [INFO] [ACTION SUCCESS] Qianwenia: {'ok': True, 'trades': []}
+2026-12-31 16:45:40,552 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 16:45:40,555 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'inspect_trades', 'from': 'Qianwenia', 'government': 'stratocracy'}
+2026-12-31 16:45:40,555 [INFO] [ACTION] Qianwenia: {'action': 'inspect_trades', 'from': 'Qianwenia', 'government': 'stratocracy'}
+2026-12-31 16:45:40,555 [INFO] [ACTION SUCCESS] Qianwenia: {'ok': True, 'trades': []}
+2026-12-31 16:45:56,032 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 16:45:56,033 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'government': 'stratocracy', 'action': 'inspect_trades', 'from': 'Qianwenia'}
+2026-12-31 16:45:56,033 [INFO] [ACTION] Qianwenia: {'government': 'stratocracy', 'action': 'inspect_trades', 'from': 'Qianwenia'}
+2026-12-31 16:45:56,033 [INFO] [ACTION SUCCESS] Qianwenia: {'ok': True, 'trades': []}
+2026-12-31 16:46:11,545 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 16:46:11,546 [INFO] [PLAYGROUND] Qianwenia reached the tool-call limit.
+2026-12-31 16:46:11,546 [INFO] Country Gemmara is making its decision...
+2026-12-31 16:46:11,550 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 404 Not Found"
+2026-12-31 16:46:11,550 [ERROR] AI turn failed for Gemmara
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 496, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 370, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: model 'gemma3:b' not found (status code: 404)
+2026-12-31 16:46:11,554 [INFO] Country Vespera is making its decision...
+2026-12-31 16:46:51,749 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 16:46:51,750 [INFO] [PLAYGROUND] Vespera requested tool country_action: {'action': 'enact_law', 'law': 'worker_law', 'government': 'technocracy', 'target': 'Vespera'}
+2026-12-31 16:46:51,750 [INFO] [ACTION] Vespera: {'action': 'enact_law', 'law': 'worker_law', 'government': 'technocracy', 'target': 'Vespera'}
+2026-12-31 16:46:51,750 [INFO] [ACTION SUCCESS] Vespera: {'ok': True, 'status': 'enacted worker_law'}
+2026-12-31 16:47:28,686 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 16:47:28,687 [INFO] [PLAYGROUND] Vespera requested tool country_action: {'law': 'worker_law', 'target': 'Vespera', 'action': 'enact_law', 'government': 'technocracy'}
+2026-12-31 16:47:28,687 [INFO] [ACTION] Vespera: {'law': 'worker_law', 'target': 'Vespera', 'action': 'enact_law', 'government': 'technocracy'}
+2026-12-31 16:47:28,687 [WARNING] [ACTION FAILED] Vespera: {'ok': False, 'status': 'worker_law is already active'}
+2026-12-31 16:47:28,718 [WARNING] Simulation interrupted by user.
+2026-12-31 16:47:28,718 [INFO] =================================================================
+2026-12-31 16:47:28,718 [INFO] SIMULATION STOPPED
+2026-12-31 16:47:28,718 [INFO] Final turn: 0
+2026-12-31 16:47:28,719 [INFO] Total events: 1
+2026-12-31 16:47:28,719 [INFO] =================================================================
+2026-12-31 17:11:07,716 [INFO] Creating world...
+2026-12-31 17:11:07,716 [INFO] Created country Qianwenia | Government: stratocracy | Tiles: {'bread': 11, 'water': 13, 'silicon': 9, 'gold': 7, 'empty': 0}
+2026-12-31 17:11:07,717 [INFO] Created country Gemmara | Government: democratic | Tiles: {'bread': 7, 'water': 11, 'silicon': 7, 'gold': 15, 'empty': 0}
+2026-12-31 17:11:07,717 [INFO] Created country Vespera | Government: technocracy | Tiles: {'bread': 10, 'water': 11, 'silicon': 9, 'gold': 10, 'empty': 0}
+2026-12-31 17:11:07,717 [INFO] Created country Solis | Government: communism | Tiles: {'bread': 8, 'water': 14, 'silicon': 10, 'gold': 8, 'empty': 0}
+2026-12-31 17:11:07,717 [INFO] [PLAYGROUND] Added participant ('llama3.2:3b', 'Qianwenia')
+2026-12-31 17:11:07,717 [INFO] [PLAYGROUND] Added participant ('gemma3:1b', 'Gemmara')
+2026-12-31 17:11:07,717 [INFO] [PLAYGROUND] Added participant ('llama3.2:3b', 'Vespera')
+2026-12-31 17:11:07,717 [INFO] [PLAYGROUND] Added participant ('gemma3:4b', 'Solis')
+2026-12-31 17:11:07,717 [INFO] [PLAYGROUND] Registered tool: country_action
+2026-12-31 17:11:07,717 [INFO] Country Qianwenia is making its decision...
+2026-12-31 17:13:12,595 [INFO] Creating world...
+2026-12-31 17:13:12,597 [INFO] Created country Qianwenia | Government: stratocracy | Tiles: {'bread': 12, 'water': 10, 'silicon': 11, 'gold': 7, 'empty': 0}
+2026-12-31 17:13:12,597 [INFO] Created country Gemmara | Government: democratic | Tiles: {'bread': 7, 'water': 11, 'silicon': 8, 'gold': 14, 'empty': 0}
+2026-12-31 17:13:12,597 [INFO] Created country Vespera | Government: technocracy | Tiles: {'bread': 12, 'water': 7, 'silicon': 8, 'gold': 13, 'empty': 0}
+2026-12-31 17:13:12,597 [INFO] Created country Solis | Government: communism | Tiles: {'bread': 12, 'water': 10, 'silicon': 10, 'gold': 8, 'empty': 0}
+2026-12-31 17:13:12,597 [INFO] [PLAYGROUND] Added participant ('llama3.2:3b', 'Qianwenia')
+2026-12-31 17:13:12,597 [INFO] [PLAYGROUND] Added participant ('gemma3:1b', 'Gemmara')
+2026-12-31 17:13:12,598 [INFO] [PLAYGROUND] Added participant ('llama3.2:3b', 'Vespera')
+2026-12-31 17:13:12,598 [INFO] [PLAYGROUND] Added participant ('gemma3:4b', 'Solis')
+2026-12-31 17:13:12,598 [INFO] [PLAYGROUND] Registered tool: country_action
+2026-12-31 17:13:12,598 [INFO] Country Qianwenia is making its decision...
+2026-12-31 17:13:29,973 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:13:29,974 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'propose_trade', 'agreement_id': 'Gemmara_Qianwenia_trade', 'duration': 1, 'enabled': True, 'intensity': 5, 'reason': 'Economic growth and cultural exchange', 'from': 'Qianwenia', 'target': 'Gemmara', 'offer': {'bread': 800, 'gold': 100, 'silicon': 100, 'water': 100}}
+2026-12-31 17:13:50,966 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:13:50,966 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'intensity': 5, 'target': 'Gemmara', 'action': 'propose_trade', 'agreement_id': 'Gemmara_Qianwenia_trade', 'from': 'Qianwenia', 'offer': {'bread': 800, 'gold': 100, 'silicon': 100, 'water': 100}, 'reason': 'Economic growth and cultural exchange', 'duration': 1, 'enabled': True}
+2026-12-31 17:14:04,408 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:14:04,409 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'offer': {'bread': 800, 'gold': 100, 'silicon': 100, 'water': 100}, 'reason': 'Economic growth and cultural exchange', 'target': 'Gemmara', 'action': 'propose_trade', 'agreement_id': 'Gemmara_Qianwenia_trade', 'duration': 1, 'enabled': True, 'from': 'Qianwenia'}
+2026-12-31 17:14:16,280 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:14:16,280 [INFO] [PLAYGROUND] Qianwenia reached the tool-call limit.
+2026-12-31 17:14:16,280 [INFO] Country Gemmara is making its decision...
+2026-12-31 17:14:16,287 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:14:16,287 [ERROR] AI turn failed for Gemmara
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:1b does not support tools (status code: 400)
+2026-12-31 17:14:16,289 [INFO] Country Vespera is making its decision...
+2026-12-31 17:14:38,268 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:14:38,271 [INFO] [PLAYGROUND] Vespera requested tool country_action: {'government': 'technocracy', 'action': 'enact_law', 'law': 'worker_law'}
+2026-12-31 17:14:57,463 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:14:57,464 [INFO] [PLAYGROUND] Vespera requested tool country_action: {'action': 'enact_law', 'government': 'technocracy', 'law': 'worker_law'}
+2026-12-31 17:15:05,929 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:15:05,930 [INFO] [PLAYGROUND] Vespera requested tool country_action: {'action': 'enact_law', 'government': 'technocracy', 'law': 'worker_law'}
+2026-12-31 17:15:14,462 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:15:14,462 [INFO] [PLAYGROUND] Vespera reached the tool-call limit.
+2026-12-31 17:15:14,462 [INFO] Country Solis is making its decision...
+2026-12-31 17:15:14,468 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:15:14,469 [ERROR] AI turn failed for Solis
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:4b does not support tools (status code: 400)
+2026-12-31 17:15:15,470 [INFO] Country Qianwenia is making its decision...
+2026-12-31 17:15:43,082 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:15:43,082 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'enact_law', 'law': 'worker_law', 'from': 'Qianwenia'}
+2026-12-31 17:16:06,890 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:16:06,890 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'enact_law', 'from': 'Qianwenia', 'law': 'worker_law'}
+2026-12-31 17:16:17,782 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:16:17,783 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'enact_law', 'from': 'Qianwenia', 'law': 'worker_law'}
+2026-12-31 17:16:28,836 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:16:28,836 [INFO] [PLAYGROUND] Qianwenia reached the tool-call limit.
+2026-12-31 17:16:28,836 [INFO] Country Gemmara is making its decision...
+2026-12-31 17:16:28,840 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:16:28,841 [ERROR] AI turn failed for Gemmara
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:1b does not support tools (status code: 400)
+2026-12-31 17:16:28,842 [INFO] Country Vespera is making its decision...
+2026-12-31 17:17:06,961 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:17:06,961 [INFO] [PLAYGROUND] Vespera requested tool country_action: {'request': {'bread': 100, 'gold': 100, 'silicon': 100, 'water': 100}, 'from': 'Vespera', 'government': 'technocracy', 'intensity': 0.2, 'reason': 'Seeking to strengthen trade relations with Qianwenia', 'action': 'propose_trade', 'target': 'Qianwenia', 'offer': {'bread': 50, 'gold': 50, 'silicon': 50, 'water': 50}}
+2026-12-31 17:17:34,467 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:17:34,467 [INFO] [PLAYGROUND] Vespera requested tool country_action: {'action': 'inspect_trades', 'target': 'Qianwenia'}
+2026-12-31 17:17:43,567 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:17:43,568 [INFO] [PLAYGROUND] Vespera requested tool country_action: {'action': 'inspect_trades', 'target': 'Qianwenia'}
+2026-12-31 17:17:53,367 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:17:53,367 [INFO] [PLAYGROUND] Vespera reached the tool-call limit.
+2026-12-31 17:17:53,367 [INFO] Country Solis is making its decision...
+2026-12-31 17:17:53,369 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:17:53,370 [ERROR] AI turn failed for Solis
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:4b does not support tools (status code: 400)
+2026-12-31 17:17:54,372 [INFO] Country Qianwenia is making its decision...
+2026-12-31 17:18:56,004 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:18:56,004 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'inspect_trades', 'from': 'Qianwenia'}
+2026-12-31 17:19:25,607 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:19:25,608 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'from': 'Qianwenia', 'action': 'inspect_trades'}
+2026-12-31 17:19:39,436 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:19:39,436 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'inspect_trades', 'from': 'Qianwenia'}
+2026-12-31 17:19:54,046 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:19:54,047 [INFO] [PLAYGROUND] Qianwenia reached the tool-call limit.
+2026-12-31 17:19:54,047 [INFO] Country Gemmara is making its decision...
+2026-12-31 17:19:54,052 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:19:54,052 [ERROR] AI turn failed for Gemmara
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:1b does not support tools (status code: 400)
+2026-12-31 17:19:54,054 [INFO] Country Vespera is making its decision...
+2026-12-31 17:21:07,438 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:21:07,439 [INFO] [PLAYGROUND] Vespera requested tool country_action: {'action': 'accept_trade', 'from': 'Vespera', 'government': 'technocracy', 'agreement_id': 'TA-74594', 'partner_influence': 0, 'target': 'Qianwenia'}
+2026-12-31 17:21:42,171 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:21:42,172 [INFO] [PLAYGROUND] Vespera requested tool country_action: {'government': 'technocracy', 'target': 'Qianwenia', 'action': 'accept_trade', 'agreement_id': 'TA-74594', 'from': 'Vespera'}
+2026-12-31 17:21:56,843 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:21:56,843 [INFO] [PLAYGROUND] Vespera requested tool country_action: {'action': 'accept_trade', 'agreement_id': 'TA-74594', 'from': 'Vespera', 'government': 'technocracy', 'target': 'Qianwenia'}
+2026-12-31 17:22:32,103 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:22:32,104 [INFO] [PLAYGROUND] Vespera reached the tool-call limit.
+2026-12-31 17:22:32,104 [INFO] Country Solis is making its decision...
+2026-12-31 17:22:32,107 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:22:32,107 [ERROR] AI turn failed for Solis
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:4b does not support tools (status code: 400)
+2026-12-31 17:22:33,109 [INFO] Country Qianwenia is making its decision...
+2026-12-31 17:23:19,882 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:23:19,883 [INFO] Country Gemmara is making its decision...
+2026-12-31 17:23:19,886 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:23:19,886 [ERROR] AI turn failed for Gemmara
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:1b does not support tools (status code: 400)
+2026-12-31 17:23:19,888 [INFO] Country Vespera is making its decision...
+2026-12-31 17:24:36,924 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:24:36,925 [INFO] Country Solis is making its decision...
+2026-12-31 17:24:36,927 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:24:36,927 [ERROR] AI turn failed for Solis
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:4b does not support tools (status code: 400)
+2026-12-31 17:24:37,930 [INFO] Country Qianwenia is making its decision...
+2026-12-31 17:25:57,173 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:25:57,173 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'agreement_id': 'TA-74594', 'target': 'Qianwenia', 'action': 'accept_trade_agreement'}
+2026-12-31 17:26:56,427 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:26:56,428 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'accept_trade_agreement', 'agreement_id': 'TA-74594', 'target': 'Qianwenia'}
+2026-12-31 17:27:09,121 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:27:09,121 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'accept_trade_agreement', 'agreement_id': 'TA-74594', 'target': 'Qianwenia'}
+2026-12-31 17:27:21,239 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:27:21,239 [INFO] [PLAYGROUND] Qianwenia reached the tool-call limit.
+2026-12-31 17:27:21,239 [INFO] Country Gemmara is making its decision...
+2026-12-31 17:27:21,242 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:27:21,242 [ERROR] AI turn failed for Gemmara
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:1b does not support tools (status code: 400)
+2026-12-31 17:27:21,243 [INFO] Country Vespera is making its decision...
+2026-12-31 17:28:41,633 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:28:41,633 [INFO] Country Solis is making its decision...
+2026-12-31 17:28:41,636 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:28:41,636 [ERROR] AI turn failed for Solis
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:4b does not support tools (status code: 400)
+2026-12-31 17:28:42,638 [INFO] Country Qianwenia is making its decision...
+2026-12-31 17:29:40,759 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:29:40,759 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'accept_trade_agreement', 'agreement_id': 'TA-74594', 'target': 'Vespera'}
+2026-12-31 17:30:55,239 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:30:55,239 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'target': 'Vespera', 'action': 'accept_trade_agreement', 'agreement_id': 'TA-74594'}
+2026-12-31 17:32:12,840 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:32:12,840 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'accept_trade_agreement', 'agreement_id': 'TA-74594', 'target': 'Vespera'}
+2026-12-31 17:33:11,943 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:33:11,943 [INFO] [PLAYGROUND] Qianwenia reached the tool-call limit.
+2026-12-31 17:33:11,944 [INFO] Country Gemmara is making its decision...
+2026-12-31 17:33:11,947 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:33:11,947 [ERROR] AI turn failed for Gemmara
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:1b does not support tools (status code: 400)
+2026-12-31 17:33:11,949 [INFO] Country Vespera is making its decision...
+2026-12-31 17:34:29,041 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:34:29,043 [INFO] Country Solis is making its decision...
+2026-12-31 17:34:29,049 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:34:29,049 [ERROR] AI turn failed for Solis
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:4b does not support tools (status code: 400)
+2026-12-31 17:34:30,052 [INFO] Country Qianwenia is making its decision...
+2026-12-31 17:35:28,950 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:35:28,953 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'accept_trade_agreement', 'agreement_id': 'TA-74594', 'target': 'Vespera'}
+2026-12-31 17:36:42,047 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:36:42,048 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'accept_trade_agreement', 'target': 'Vespera'}
+2026-12-31 17:37:40,937 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:37:40,939 [INFO] [PLAYGROUND] Qianwenia requested tool country_action: {'action': 'accept_trade_agreement', 'target': 'Vespera'}
+2026-12-31 17:37:52,094 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-31 17:37:52,094 [INFO] [PLAYGROUND] Qianwenia reached the tool-call limit.
+2026-12-31 17:37:52,095 [INFO] Country Gemmara is making its decision...
+2026-12-31 17:37:52,097 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/chat "HTTP/1.1 400 Bad Request"
+2026-12-31 17:37:52,098 [ERROR] AI turn failed for Gemmara
+Traceback (most recent call last):
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 541, in run
+    run_ai_turn(
+    ~~~~~~~~~~~^
+        simulation,
+        ^^^^^^^^^^^
+    ...<2 lines>...
+        agent,
+        ^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/ai-geopolotics-v1.py", line 375, in run_ai_turn
+    response = ai.respond(
+        prompt=prompt,
+        shared_history=playground_instance.chat_data,
+        tools=playground_instance.tools,
+    )
+  File "/home/roshan/Desktop/Python-Projects-MAIN/ai/manager.py", line 147, in respond
+    result = ollama.chat(**kwargs)
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 391, in chat
+    return self._request(
+           ~~~~~~~~~~~~~^
+      ChatResponse,
+      ^^^^^^^^^^^^^
+    ...<14 lines>...
+      stream=stream,
+      ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 203, in _request
+    return cls(**self._request_raw(*args, **kwargs).json())
+                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/roshan/Desktop/Python-Projects-MAIN/.venv/lib/python3.14/site-packages/ollama/_client.py", line 147, in _request_raw
+    raise ResponseError(e.response.text, e.response.status_code) from None
+ollama._types.ResponseError: registry.ollama.ai/library/gemma3:1b does not support tools (status code: 400)
+2026-12-31 17:37:52,099 [INFO] Country Vespera is making its decision...
